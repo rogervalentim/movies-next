@@ -17,7 +17,10 @@ export interface TmdbListItem {
 }
 
 export interface TmdbListResponse {
+  page?: number;
   results?: TmdbListItem[];
+  total_pages?: number;
+  total_results?: number;
 }
 
 export interface TmdbGenre {

@@ -11,17 +11,37 @@ export const CARD_WIDTH_CLASS =
 /** Altura fixa do bloco de texto para alinhar todos os cards (e os numerais do Top 10). */
 export const TEXT_BLOCK_CLASS = "h-[3.75rem] pt-3";
 
-const CARD_SIZES =
+/** Colunas do catálogo em grade (/movies). O skeleton usa a mesma constante. */
+export const GRID_COLUMNS_CLASS =
+  "grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4 md:grid-cols-4 lg:grid-cols-5 lg:gap-y-8 xl:grid-cols-6";
+
+const RAIL_SIZES =
   "(max-width: 429px) 40vw, (max-width: 639px) 36vw, (max-width: 767px) 26vw, (max-width: 1023px) 21vw, (max-width: 1535px) 17vw, 230px";
+
+/** Uma coluna da grade, já descontando gutters; o container trava em 1440px. */
+const GRID_SIZES =
+  "(max-width: 639px) 46vw, (max-width: 767px) 31vw, (max-width: 1023px) 23vw, (max-width: 1279px) 18vw, 220px";
+
+export type MovieCardLayout = "rail" | "grid";
 
 interface MovieCardProps {
   item: MediaCardData;
   /** Posição no ranking; quando presente, o card ganha o numeral do Top 10. */
   rank?: number;
+  /** `rail` (padrão): largura fixa para trilhos. `grid`: ocupa a célula da grade. */
+  layout?: MovieCardLayout;
+  /** Prioriza o carregamento dos pôsteres acima da dobra. */
+  priority?: boolean;
 }
 
-export function MovieCard({ item, rank }: MovieCardProps) {
-  const { title, year, rating, posterPath, href, mediaLabel } = item;
+export function MovieCard({
+  item,
+  rank,
+  layout = "rail",
+  priority = false,
+}: MovieCardProps) {
+  const { title, year, rating, posterPath, href, mediaLabel, overview } = item;
+  const isGrid = layout === "grid";
   const accessibleLabel = [
     rank ? `${rank}º lugar:` : null,
     title,
@@ -32,7 +52,7 @@ export function MovieCard({ item, rank }: MovieCardProps) {
     .join(" ");
 
   return (
-    <li className="flex shrink-0 snap-start items-end">
+    <li className={cn("flex items-end", isGrid ? "min-w-0" : "shrink-0 snap-start")}>
       {rank !== undefined && (
         <span
           aria-hidden="true"
@@ -46,7 +66,7 @@ export function MovieCard({ item, rank }: MovieCardProps) {
         href={href}
         aria-label={accessibleLabel}
         className={cn(
-          CARD_WIDTH_CLASS,
+          isGrid ? "w-full" : CARD_WIDTH_CLASS,
           "group/card relative z-10 block rounded-[10px] outline-none transition-transform duration-150 active:scale-[0.98] motion-reduce:active:scale-100",
         )}
       >
@@ -56,7 +76,8 @@ export function MovieCard({ item, rank }: MovieCardProps) {
               src={tmdbImage(posterPath, "w500")}
               alt={`Pôster de ${title}`}
               fill
-              sizes={CARD_SIZES}
+              priority={priority}
+              sizes={isGrid ? GRID_SIZES : RAIL_SIZES}
               className="object-cover transition-transform duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover/card:scale-[1.05] motion-reduce:transition-none motion-reduce:group-hover/card:scale-100"
             />
           ) : (
@@ -67,13 +88,34 @@ export function MovieCard({ item, rank }: MovieCardProps) {
             </div>
           )}
 
-          {/* Revelação no hover/foco: só reforça o que já está abaixo do card. */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 bg-gradient-to-t from-ink-950/95 via-ink-950/60 to-transparent px-3 pb-3 pt-12 opacity-0 transition-opacity duration-200 group-hover/card:opacity-100 group-focus-visible/card:opacity-100">
-            <span className="text-xs font-medium text-fg-muted">{mediaLabel}</span>
-            <span className="rounded-full bg-fg px-3 py-1 text-xs font-semibold text-ink-950">
-              Ver detalhes
+          {/* Na grade a nota vira badge sobre o pôster: fica visível também em touch. */}
+          {isGrid && rating !== null && (
+            <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-ink-950/75 px-2 py-1 text-xs font-semibold tabular-nums text-marquee ring-1 ring-white/10 backdrop-blur-md">
+              <Star className="size-3 fill-current" aria-hidden="true" />
+              {formatRating(rating)}
             </span>
-          </div>
+          )}
+
+          {/* Revelação no hover/foco. Na grade, soma a sinopse curta. */}
+          {isGrid ? (
+            <div className="pointer-events-none absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-ink-950 via-ink-950/85 to-ink-950/10 p-3 opacity-0 transition-opacity duration-200 group-hover/card:opacity-100 group-focus-visible/card:opacity-100">
+              {overview && (
+                <p className="line-clamp-4 text-[0.8125rem] leading-snug text-fg/90">
+                  {overview}
+                </p>
+              )}
+              <span className="mt-3 inline-flex w-fit rounded-full bg-fg px-3 py-1 text-xs font-semibold text-ink-950">
+                Ver detalhes
+              </span>
+            </div>
+          ) : (
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 bg-gradient-to-t from-ink-950/95 via-ink-950/60 to-transparent px-3 pb-3 pt-12 opacity-0 transition-opacity duration-200 group-hover/card:opacity-100 group-focus-visible/card:opacity-100">
+              <span className="text-xs font-medium text-fg-muted">{mediaLabel}</span>
+              <span className="rounded-full bg-fg px-3 py-1 text-xs font-semibold text-ink-950">
+                Ver detalhes
+              </span>
+            </div>
+          )}
         </div>
 
         <div className={TEXT_BLOCK_CLASS}>
@@ -84,13 +126,14 @@ export function MovieCard({ item, rank }: MovieCardProps) {
             {title}
           </h3>
           <p className="mt-1 flex items-center gap-2.5 text-[0.8125rem] font-medium tabular-nums text-fg-muted">
-            {rating !== null && (
+            {!isGrid && rating !== null && (
               <span className="inline-flex items-center gap-1 text-marquee">
                 <Star className="size-3.5 fill-current" aria-hidden="true" />
                 {formatRating(rating)}
               </span>
             )}
-            {year && <span>{year}</span>}
+            {year ? <span>{year}</span> : isGrid && <span>Sem data</span>}
+            {isGrid && <span className="text-fg-subtle">{mediaLabel}</span>}
           </p>
         </div>
       </Link>
