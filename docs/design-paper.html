@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CineVerse · Design Paper da Home</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink-950:#090B10;--ink-900:#0F1218;--ink-800:#161A22;--ink-700:#212632;
+    --line:rgba(255,255,255,.08);--fg:#F3F4F6;--fg-muted:#A9B0BE;--fg-subtle:#7E8696;
+    --brand:#E50914;--marquee:#F2B84B;
+    --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+    --body:Inter,ui-sans-serif,system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--ink-950);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1280px;margin:0 auto;padding:64px 48px}
+  h1,h2,h3{font-family:var(--display);letter-spacing:-.02em;line-height:1.1}
+  .doc-title{font-size:56px;font-weight:700;letter-spacing:-.035em;line-height:.95}
+  .lead{color:var(--fg-muted);max-width:62ch;margin-top:16px;font-size:17px}
+  section.block{margin-top:72px;padding-top:40px;border-top:1px solid var(--line)}
+  section.block>h2{font-size:30px;font-weight:600;margin-bottom:8px}
+  .note{color:var(--fg-muted);max-width:68ch;margin-bottom:28px}
+  .grid{display:grid;gap:16px}
+  /* paleta */
+  .swatches{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+  .sw{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--ink-900)}
+  .sw .chip{height:96px}
+  .sw .meta{padding:12px 14px;font-size:13px}
+  .sw .meta b{display:block;font-weight:600;font-size:14px}
+  .sw .meta span{color:var(--fg-muted);font-variant-numeric:tabular-nums}
+  /* tipografia */
+  .type-row{display:grid;grid-template-columns:200px 1fr;gap:24px;align-items:baseline;padding:20px 0;border-bottom:1px solid var(--line)}
+  .type-row .spec{color:var(--fg-subtle);font-size:13px;font-variant-numeric:tabular-nums}
+  /* tokens */
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line)}
+  th{color:var(--fg-muted);font-weight:500}
+  td code{font-size:12.5px;color:var(--fg-muted)}
+  .radii{grid-template-columns:repeat(4,1fr)}
+  .radius-demo{height:96px;background:var(--ink-800);border:1px solid var(--line);display:flex;align-items:flex-end;padding:12px;font-size:13px;color:var(--fg-muted)}
+  .elev{grid-template-columns:repeat(3,1fr)}
+  .elev div{height:110px;border-radius:12px;background:var(--ink-800);display:flex;align-items:flex-end;padding:12px;font-size:13px;color:var(--fg-muted)}
+  /* mockup */
+  .frame{border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--ink-950)}
+  .frame-bar{display:flex;gap:6px;padding:12px 16px;background:var(--ink-900);border-bottom:1px solid var(--line)}
+  .frame-bar i{width:10px;height:10px;border-radius:50%;background:var(--ink-700)}
+  .hero{position:relative;height:560px;overflow:hidden;
+    background:radial-gradient(60% 80% at 70% 30%,#c08a52 0%,#6e5a2c 30%,transparent 65%),radial-gradient(50% 60% at 90% 70%,#3d4d6b 0%,transparent 70%),linear-gradient(180deg,#2b2a22,#0e0f12)}
+  .hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--ink-950) 0%,rgba(9,11,16,.75) 40%,transparent 75%)}
+  .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--ink-950) 0%,rgba(9,11,16,.2) 45%,transparent 70%)}
+  .nav{position:absolute;inset:0 0 auto 0;z-index:3;display:flex;align-items:center;gap:28px;padding:18px 40px}
+  .logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;font-size:19px}
+  .logo i{width:30px;height:30px;border-radius:9px;background:var(--brand)}
+  .nav a{color:var(--fg-muted);font-size:14px;text-decoration:none;position:relative}
+  .nav a.on{color:var(--fg)}
+  .nav a.on::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:2px;border-radius:2px;background:var(--brand)}
+  .search{margin-left:auto;width:280px;height:40px;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.08);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:space-between;padding:0 14px 0 18px;color:var(--fg-muted);font-size:13px}
+  .search kbd{border:1px solid rgba(255,255,255,.15);border-radius:6px;padding:0 6px;font-size:11px}
+  .hero-copy{position:absolute;z-index:2;left:40px;bottom:48px;max-width:520px}
+  .badge{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.1);background:rgba(9,11,16,.5);border-radius:999px;padding:5px 12px;font-size:13px}
+  .badge::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--brand)}
+  .hero h3{font-size:68px;font-weight:700;line-height:.95;letter-spacing:-.03em;margin-top:16px;max-width:9ch}
+  .meta-line{display:flex;gap:16px;margin-top:18px;font-size:14px;font-weight:500;font-variant-numeric:tabular-nums}
+  .meta-line .r{color:var(--marquee)} .meta-line .g{color:var(--fg-muted)}
+  .syn{margin-top:12px;color:rgba(243,244,246,.9);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .ctas{display:flex;gap:12px;margin-top:24px}
+  .btn{height:46px;border-radius:999px;padding:0 22px;display:inline-flex;align-items:center;font-weight:600;font-size:15px}
+  .btn.p{background:var(--fg);color:var(--ink-950)}
+  .btn.s{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15)}
+  .thumbs{position:absolute;z-index:2;right:40px;bottom:48px;display:flex;gap:12px}
+  .thumb{width:112px;opacity:.55;font-size:11.5px;color:var(--fg-muted)}
+  .thumb.on{opacity:1}
+  .thumb .img{aspect-ratio:16/9;border-radius:8px;border:1px solid var(--line)}
+  .thumb.on .img{border-color:rgba(255,255,255,.6)}
+  .thumb .bar{height:2px;margin:8px 0 5px;background:rgba(255,255,255,.15);border-radius:2px;overflow:hidden}
+  .thumb.on .bar::before{content:"";display:block;height:100%;width:40%;background:var(--marquee)}
+  .rows{padding:8px 40px 48px}
+  .row{margin-top:40px}
+  .row-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:14px}
+  .row-head h4{font-family:var(--display);font-size:24px;font-weight:600;letter-spacing:-.015em}
+  .row-head p{color:var(--fg-muted);font-size:13px}
+  .ctrls{display:flex;gap:8px;align-items:center;color:var(--fg-muted);font-size:13px;font-weight:600}
+  .ctrls i{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--ink-900);display:grid;place-items:center;font-style:normal;color:var(--fg)}
+  .ctrls i.off{opacity:.3}
+  .rail{display:flex;gap:14px;overflow:hidden}
+  .card{flex:0 0 150px}
+  .poster{aspect-ratio:2/3;border-radius:10px;border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 12px 32px -16px rgba(0,0,0,.7);position:relative;overflow:hidden}
+  .poster.hover{transform:translateY(-2px);box-shadow:0 28px 56px -24px rgba(0,0,0,.9);border-color:rgba(255,255,255,.2)}
+  .poster.hover::after{content:"Ver detalhes";position:absolute;right:10px;bottom:10px;background:var(--fg);color:var(--ink-950);font-size:11px;font-weight:600;border-radius:999px;padding:3px 10px}
+  .poster.hover::before{content:"";position:absolute;inset:40% 0 0 0;background:linear-gradient(0deg,rgba(9,11,16,.95),transparent)}
+  .card b{display:block;font-size:14px;font-weight:600;margin-top:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card small{font-size:12.5px;color:var(--fg-muted);font-variant-numeric:tabular-nums}
+  .card small em{font-style:normal;color:var(--marquee);margin-right:8px}
+  .ranked{display:flex;align-items:flex-end;flex:0 0 auto}
+  .num{font-family:var(--display);font-weight:800;font-size:120px;line-height:.78;letter-spacing:-.06em;color:transparent;-webkit-text-stroke:2px rgba(242,184,75,.75);margin:0 -6px 52px 0}
+  .pills{display:flex;gap:8px;margin-bottom:16px;flex-wrap:nowrap;overflow:hidden}
+  .pill{height:38px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--ink-900);color:var(--fg-muted);font-size:13px;font-weight:600;display:inline-flex;align-items:center;white-space:nowrap}
+  .pill.on{background:var(--fg);color:var(--ink-950);border-color:var(--fg)}
+  .skel{background:var(--ink-800);border-radius:10px;position:relative;overflow:hidden}
+  .skel::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.05) 50%,transparent 80%)}
+  .foot{border-top:1px solid var(--line);background:var(--ink-900);padding:32px 40px;display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:24px;font-size:13px;color:var(--fg-muted)}
+  .foot h5{font-family:var(--display);font-size:13px;color:var(--fg);margin-bottom:8px}
+  .mobile-wrap{display:flex;gap:40px;align-items:flex-start;flex-wrap:wrap}
+  .phone{width:340px;border:1px solid var(--line);border-radius:32px;overflow:hidden;background:var(--ink-950)}
+  .phone .hero{height:600px}
+  .phone .hero::before{display:none}
+  .phone .hero-copy{left:20px;right:20px;bottom:28px}
+  .phone .hero h3{font-size:42px}
+  .phone .nav{padding:14px 20px}
+  .dots{display:flex;gap:6px;margin-top:22px}
+  .dots i{width:6px;height:6px;border-radius:6px;background:rgba(255,255,255,.25)}
+  .dots i.on{width:32px;background:var(--marquee)}
+  ul.rules{margin:0 0 0 18px;color:var(--fg-muted);max-width:70ch}
+  ul.rules li{margin-bottom:8px}
+  ul.rules b{color:var(--fg);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1 class="doc-title">CineVerse<br>Design Paper da Home</h1>
+    <p class="lead">Direção "Sala escura": o ambiente é escuro com um leve tom azulado, a imagem do filme é a única fonte de luz forte, e o âmbar das lâmpadas de letreiro aparece só onde o olho precisa pousar.</p>
+  </header>
+
+  <section class="block">
+    <h2>Princípios</h2>
+    <ul class="rules">
+      <li><b>A imagem manda.</b> Backdrops full-bleed sem blur; gradientes só para legibilidade.</li>
+      <li><b>Ousadia num lugar só:</b> o Hero. O resto da página é disciplinado.</li>
+      <li><b>Cor por função:</b> vermelho é marca e estado ativo, âmbar é nota e progresso, branco é a ação principal.</li>
+      <li><b>Nada só no hover:</b> nota e ano ficam sempre visíveis abaixo do card, porque no toque não existe hover.</li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h2>Paleta</h2>
+    <p class="note">Contraste medido contra ink-950. Todos os pares de texto passam no WCAG AA.</p>
+    <div class="grid swatches">
+      <div class="sw"><div class="chip" style="background:#090B10;border-bottom:1px solid var(--line)"></div><div class="meta"><b>ink-950</b><span>#090B10 · canvas</span></div></div>
+      <div class="sw"><div class="chip" style="background:#0F1218"></div><div class="meta"><b>ink-900</b><span>#0F1218 · superfície 1</span></div></div>
+      <div class="sw"><div class="chip" style="background:#161A22"></div><div class="meta"><b>ink-800</b><span>#161A22 · cards</span></div></div>
+      <div class="sw"><div class="chip" style="background:#212632"></div><div class="meta"><b>ink-700</b><span>#212632 · hover, pills</span></div></div>
+      <div class="sw"><div class="chip" style="background:#F3F4F6"></div><div class="meta"><b>fg</b><span>#F3F4F6 · 17,9:1</span></div></div>
+      <div class="sw"><div class="chip" style="background:#A9B0BE"></div><div class="meta"><b>fg-muted</b><span>#A9B0BE · 9,0:1</span></div></div>
+      <div class="sw"><div class="chip" style="background:#7E8696"></div><div class="meta"><b>fg-subtle</b><span>#7E8696 · 5,4:1</span></div></div>
+      <div class="sw"><div class="chip" style="background:#E50914"></div><div class="meta"><b>brand</b><span>#E50914 · só não textual</span></div></div>
+      <div class="sw"><div class="chip" style="background:#F2B84B"></div><div class="meta"><b>marquee</b><span>#F2B84B · 11,0:1</span></div></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Tipografia</h2>
+    <p class="note">Bricolage Grotesque nos títulos e numerais; Inter no corpo. Números sempre com tabular-nums.</p>
+    <div class="type-row"><div class="spec">Display · Bricolage 700<br>clamp(40–80px) / 0.95 / -0.03em</div><div style="font-family:var(--display);font-weight:700;font-size:64px;line-height:.95;letter-spacing:-.03em">Duna: Parte Dois</div></div>
+    <div class="type-row"><div class="spec">H2 seção · Bricolage 600<br>22–28px / 1.15 / -0.015em</div><div style="font-family:var(--display);font-weight:600;font-size:28px;letter-spacing:-.015em">Aclamados pela crítica</div></div>
+    <div class="type-row"><div class="spec">Numeral Top 10 · Bricolage 800<br>88–144px, contorno âmbar</div><div class="num" style="margin:0;font-size:120px">1 2 3</div></div>
+    <div class="type-row"><div class="spec">Corpo · Inter 400<br>16–17px / 1.6</div><div style="max-width:58ch">Paul Atreides se une a Chani e aos Fremen enquanto busca vingança contra os conspiradores que destruíram sua família.</div></div>
+    <div class="type-row"><div class="spec">Título de card · Inter 600<br>15px / 1.3</div><div style="font-weight:600">Anatomia de uma Queda</div></div>
+    <div class="type-row"><div class="spec">Metadados · Inter 500<br>13px, tabular-nums</div><div style="font-size:13px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--fg-muted)"><span style="color:var(--marquee)">★ 7,8</span>&nbsp;&nbsp; 2024 &nbsp;&nbsp; Drama</div></div>
+  </section>
+
+  <section class="block">
+    <h2>Espaçamento, raio e elevação</h2>
+    <table>
+      <tr><th>Token</th><th>Valor</th><th>Uso</th></tr>
+      <tr><td>Grade base</td><td><code>4px · 4, 8, 12, 16, 24, 32, 48, 64, 96</code></td><td>Todo espaçamento</td></tr>
+      <tr><td>gutter</td><td><code>16 / 24 / 40 / 64px</code></td><td>Margem lateral por breakpoint</td></tr>
+      <tr><td>rail-gap</td><td><code>12px mobile · 16px desktop</code></td><td>Entre cards</td></tr>
+      <tr><td>section-gap</td><td><code>48 / 56 / 72px</code></td><td>Entre trilhos</td></tr>
+      <tr><td>Movimento</td><td><code>cubic-bezier(.2,.8,.2,1) · 200ms hover · 700ms troca do Hero</code></td><td>Rotação do Hero a cada 8s, pausa no hover e com reduced motion</td></tr>
+    </table>
+    <div class="grid radii" style="margin-top:24px">
+      <div class="radius-demo" style="border-radius:0">Hero · 0</div>
+      <div class="radius-demo" style="border-radius:10px">Card · 10px</div>
+      <div class="radius-demo" style="border-radius:16px">Painel · 16px</div>
+      <div class="radius-demo" style="border-radius:999px;justify-content:center;align-items:center">Botão, pill · 999px</div>
+    </div>
+    <div class="grid elev" style="margin-top:16px">
+      <div>e0 · repouso</div>
+      <div style="box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 12px 32px -16px rgba(0,0,0,.7);border:1px solid var(--line)">e1 · card</div>
+      <div style="box-shadow:0 28px 56px -24px rgba(0,0,0,.9);border:1px solid rgba(255,255,255,.2)">e2 · hover / foco</div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Home · desktop (1280px)</h2>
+    <p class="note">Navbar transparente sobre o Hero, que vira vidro (ink-900 a 70% com blur de 20px) depois de 24px de rolagem.</p>
+    <div class="frame">
+      <div class="frame-bar"><i></i><i></i><i></i></div>
+      <div class="hero">
+        <nav class="nav">
+          <span class="logo"><i></i>CineVerse</span>
+          <a class="on">Início</a><a>Filmes ▾</a><a>Séries ▾</a>
+          <span class="search">Buscar títulos e pessoas <kbd>/</kbd></span>
+        </nav>
+        <div class="hero-copy">
+          <span class="badge">Em alta hoje no CineVerse</span>
+          <h3>Duna: Parte Dois</h3>
+          <div class="meta-line"><span class="r">★ 8,2</span><span>2024</span><span class="g">Ficção científica</span><span class="g">Aventura</span></div>
+          <p class="syn">Paul Atreides se une a Chani e aos Fremen enquanto busca vingança contra os conspiradores que destruíram sua família. Diante de uma escolha entre o amor de sua vida e o destino do universo, ele tenta evitar um futuro terrível.</p>
+          <div class="ctas"><span class="btn p">▶&nbsp; Assistir trailer</span><span class="btn s">Ver detalhes</span></div>
+        </div>
+        <div class="thumbs">
+          <div class="thumb on"><div class="img" style="background:linear-gradient(135deg,#c08a52,#2b2a22)"></div><div class="bar"></div>Duna: Parte Dois</div>
+          <div class="thumb"><div class="img" style="background:linear-gradient(135deg,#7a3b22,#1a1210)"></div><div class="bar"></div>Oppenheimer</div>
+          <div class="thumb"><div class="img" style="background:linear-gradient(135deg,#6b4c7a,#151020)"></div><div class="bar"></div>Pobres Criaturas</div>
+          <div class="thumb"><div class="img" style="background:linear-gradient(135deg,#3d5b6b,#0f1418)"></div><div class="bar"></div>Vidas Passadas</div>
+        </div>
+      </div>
+
+      <div class="rows">
+        <div class="row">
+          <div class="row-head"><div><h4>Top 10 da semana</h4><p>Os filmes mais vistos e comentados nos últimos sete dias.</p></div><div class="ctrls"><i class="off">‹</i><i>›</i>&nbsp; Ver todos ↗</div></div>
+          <div class="rail">
+            <div class="ranked"><span class="num">1</span><div class="card"><div class="poster" style="background:linear-gradient(160deg,#c08a52,#3a2a18)"></div><b>Duna: Parte Dois</b><small><em>★ 8,2</em>2024</small></div></div>
+            <div class="ranked"><span class="num">2</span><div class="card"><div class="poster hover" style="background:linear-gradient(160deg,#7a3b22,#1a1210)"></div><b>Oppenheimer</b><small><em>★ 8,1</em>2023</small></div></div>
+            <div class="ranked"><span class="num">3</span><div class="card"><div class="poster" style="background:linear-gradient(160deg,#6b4c7a,#151020)"></div><b>Pobres Criaturas</b><small><em>★ 7,8</em>2023</small></div></div>
+            <div class="ranked"><span class="num">4</span><div class="card"><div class="poster" style="background:linear-gradient(160deg,#3d5b6b,#0f1418)"></div><b>Vidas Passadas</b><small><em>★ 7,8</em>2023</small></div></div>
+            <div class="ranked"><span class="num">5</span><div class="card"><div class="poster" style="background:linear-gradient(160deg,#5b6b3d,#141810)"></div><b>Zona de Interesse</b><small><em>★ 7,4</em>2023</small></div></div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="row-head"><div><h4>Navegar por gênero</h4><p>Escolha um gênero e veja o que está mais popular nele agora.</p></div><div class="ctrls"><i class="off">‹</i><i>›</i></div></div>
+          <div class="pills"><span class="pill on">Ação</span><span class="pill">Aventura</span><span class="pill">Animação</span><span class="pill">Comédia</span><span class="pill">Crime</span><span class="pill">Documentário</span><span class="pill">Drama</span><span class="pill">Fantasia</span><span class="pill">Terror</span><span class="pill">Ficção científica</span></div>
+          <div class="rail">
+            <div class="card"><div class="poster" style="background:linear-gradient(160deg,#8a2f2f,#1a0f10)"></div><b>Furiosa</b><small><em>★ 7,6</em>2024</small></div>
+            <div class="card"><div class="poster" style="background:linear-gradient(160deg,#4a5a2f,#10140c)"></div><b>Guerra Civil</b><small><em>★ 7,0</em>2024</small></div>
+            <div class="card"><div class="poster" style="background:linear-gradient(160deg,#2f4a8a,#0c1020)"></div><b>Deadpool &amp; Wolverine</b><small><em>★ 7,7</em>2024</small></div>
+            <div class="card"><div class="skel" style="aspect-ratio:2/3"></div><div class="skel" style="height:14px;width:80%;margin-top:12px;border-radius:4px"></div><div class="skel" style="height:11px;width:40%;margin-top:8px;border-radius:4px"></div></div>
+            <div class="card"><div class="skel" style="aspect-ratio:2/3"></div><div class="skel" style="height:14px;width:80%;margin-top:12px;border-radius:4px"></div><div class="skel" style="height:11px;width:40%;margin-top:8px;border-radius:4px"></div></div>
+            <div class="card"><div class="skel" style="aspect-ratio:2/3"></div><div class="skel" style="height:14px;width:80%;margin-top:12px;border-radius:4px"></div><div class="skel" style="height:11px;width:40%;margin-top:8px;border-radius:4px"></div></div>
+          </div>
+          <p class="note" style="margin:12px 0 0;font-size:12.5px">Os três últimos mostram o skeleton loader com as mesmas medidas do card final.</p>
+        </div>
+
+        <div class="row">
+          <div class="row-head"><div><h4>Aclamados pela crítica</h4><p>As maiores notas de todos os tempos no TMDB.</p></div><div class="ctrls"><i class="off">‹</i><i>›</i>&nbsp; Ver todos ↗</div></div>
+          <div class="rail">
+            <div class="card"><div class="poster" style="background:linear-gradient(160deg,#6b5a3d,#14110c)"></div><b>O Poderoso Chefão</b><small><em>★ 8,7</em>1972</small></div>
+            <div class="card"><div class="poster" style="background:linear-gradient(160deg,#3d6b5a,#0c1411)"></div><b>Um Sonho de Liberdade</b><small><em>★ 8,7</em>1994</small></div>
+            <div class="card"><div class="poster" style="background:linear-gradient(160deg,#6b3d5a,#140c11)"></div><b>A Viagem de Chihiro</b><small><em>★ 8,5</em>2001</small></div>
+            <div class="card"><div class="poster" style="background:linear-gradient(160deg,#3d3d6b,#0c0c14)"></div><b>Parasita</b><small><em>★ 8,5</em>2019</small></div>
+            <div class="card"><div class="poster" style="background:linear-gradient(160deg,#6b6b3d,#14140c)"></div><b>Cidade de Deus</b><small><em>★ 8,4</em>2002</small></div>
+            <div class="card"><div class="poster" style="background:linear-gradient(160deg,#5a3d6b,#110c14)"></div><b>A Lista de Schindler</b><small><em>★ 8,6</em>1993</small></div>
+          </div>
+        </div>
+        <p class="note" style="margin-top:32px">Depois: "Nos cinemas agora" e "Séries em alta", no mesmo formato.</p>
+      </div>
+
+      <footer class="foot">
+        <div><span class="logo" style="font-size:17px"><i style="width:26px;height:26px"></i>CineVerse</span><p style="margin-top:10px;max-width:32ch">Descubra filmes e séries, veja o que está em alta e encontre a próxima sessão.</p></div>
+        <div><h5>Filmes</h5>Explorar<br>Em tendência<br>Mais bem avaliados<br>Em cartaz</div>
+        <div><h5>Séries</h5>Explorar<br>Em tendência<br>Mais bem avaliadas<br>No ar</div>
+        <div><h5>Projeto</h5>Buscar<br>Código no GitHub</div>
+      </footer>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Home · mobile (390px)</h2>
+    <div class="mobile-wrap">
+      <div class="phone">
+        <div class="hero">
+          <nav class="nav"><span class="logo" style="font-size:17px"><i style="width:28px;height:28px"></i>CineVerse</span><span style="margin-left:auto;color:var(--fg)">⌕ &nbsp; ☰</span></nav>
+          <div class="hero-copy">
+            <span class="badge">Em alta hoje no CineVerse</span>
+            <h3>Duna: Parte Dois</h3>
+            <div class="meta-line"><span class="r">★ 8,2</span><span>2024</span><span class="g">Ficção científica</span></div>
+            <p class="syn">Paul Atreides se une a Chani e aos Fremen enquanto busca vingança contra os conspiradores que destruíram sua família.</p>
+            <div class="ctas" style="flex-direction:column"><span class="btn p" style="justify-content:center">▶&nbsp; Assistir trailer</span><span class="btn s" style="justify-content:center">Ver detalhes</span></div>
+            <div class="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+          </div>
+        </div>
+        <div style="padding:24px 0 32px 20px">
+          <div class="row-head" style="padding-right:20px"><h4 style="font-size:22px">Top 10 da semana</h4><span class="ctrls">↗</span></div>
+          <div class="rail">
+            <div class="ranked"><span class="num" style="font-size:88px">1</span><div class="card" style="flex-basis:136px"><div class="poster" style="background:linear-gradient(160deg,#c08a52,#3a2a18)"></div><b>Duna: Parte Dois</b><small><em>★ 8,2</em>2024</small></div></div>
+            <div class="ranked"><span class="num" style="font-size:88px">2</span><div class="card" style="flex-basis:136px"><div class="poster" style="background:linear-gradient(160deg,#7a3b22,#1a1210)"></div><b>Oppenheimer</b><small><em>★ 8,1</em>2023</small></div></div>
+          </div>
+        </div>
+      </div>
+      <ul class="rules" style="flex:1;min-width:280px">
+        <li><b>Hero:</b> 78svh (mín. 560px), gradiente só vertical, texto na metade de baixo, CTAs empilhados com 48px de altura.</li>
+        <li><b>Destaques:</b> miniaturas viram pontos; o ativo é uma barra âmbar que enche em 8s.</li>
+        <li><b>Trilhos:</b> cerca de 2,3 cards visíveis, scroll-snap por card, overscroll contido para o toque não arrastar a página.</li>
+        <li><b>Toque:</b> toda área clicável tem pelo menos 44px; nota e ano ficam sempre visíveis abaixo do pôster.</li>
+        <li><b>Busca:</b> ícone na navbar leva para /search; o menu abre um painel lateral com busca e links.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Componentes</h2>
+    <table>
+      <tr><th>Componente</th><th>Responsabilidade</th></tr>
+      <tr><td>Navbar</td><td>Transparente → vidro ao rolar, busca com atalho "/", menus Filmes e Séries, estado ativo em vermelho</td></tr>
+      <tr><td>HeroBanner</td><td>trending/movie/day, gêneros e trailer; rotação de 5 destaques com miniaturas e progresso</td></tr>
+      <tr><td>MovieRow</td><td>Cabeçalho, controles ‹ › e trilho rolável ligado a um endpoint do TMDB</td></tr>
+      <tr><td>MovieCard</td><td>Pôster 2:3, hover com zoom e "Ver detalhes", variante com numeral do Top 10</td></tr>
+      <tr><td>GenrePills</td><td>Grupo de botões alternáveis que filtra discover/movie por gênero</td></tr>
+      <tr><td>MovieSkeleton</td><td>Variantes poster, ranked e hero com as mesmas medidas do conteúdo</td></tr>
+    </table>
+  </section>
+</div>
+</body>
+</html>
