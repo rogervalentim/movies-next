@@ -131,6 +131,58 @@
   }
 }
 
+@layer components {
+  /* Trilhos que sangram pela direita mantendo o eixo do page-container à esquerda. */
+  .rail-inset {
+    --gutter: 1rem;
+    padding-inline-start: max(var(--gutter), calc((100% - 1440px) / 2 + var(--gutter)));
+    padding-inline-end: var(--gutter);
+    scroll-padding-inline-start: max(var(--gutter), calc((100% - 1440px) / 2 + var(--gutter)));
+    overscroll-behavior-x: contain;
+  }
+
+  @media (min-width: 640px) {
+    .rail-inset {
+      --gutter: 1.5rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .rail-inset {
+      --gutter: 2.5rem;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .rail-inset {
+      --gutter: 4rem;
+    }
+  }
+
+  .skeleton-ink {
+    @apply relative overflow-hidden bg-ink-800;
+  }
+
+  .skeleton-ink::after {
+    content: "";
+    @apply absolute inset-0;
+    transform: translateX(-100%);
+    background: linear-gradient(
+      100deg,
+      transparent 20%,
+      rgb(255 255 255 / 0.05) 50%,
+      transparent 80%
+    );
+    animation: shimmer 1.6s infinite;
+  }
+
+  .numeral-outline {
+    color: transparent;
+    -webkit-text-stroke: 2px rgb(242 184 75 / 0.75);
+    paint-order: stroke fill;
+  }
+}
+
 @keyframes shimmer {
   100% {
     transform: translateX(100%);

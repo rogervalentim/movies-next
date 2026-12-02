@@ -51,7 +51,25 @@ const config = {
         card: {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))"
-        }
+        },
+        // Tokens "Sala escura" (ver DESIGN_PAPER.md)
+        ink: {
+          950: "#090B10",
+          900: "#0F1218",
+          800: "#161A22",
+          700: "#212632"
+        },
+        line: "rgb(255 255 255 / 0.08)",
+        fg: {
+          DEFAULT: "#F3F4F6",
+          muted: "#A9B0BE",
+          subtle: "#7E8696"
+        },
+        brand: "#E50914",
+        marquee: "#F2B84B"
+      },
+      fontFamily: {
+        display: ["var(--font-display)", "ui-sans-serif", "system-ui", "sans-serif"]
       },
       borderRadius: {
         lg: "var(--radius)",
@@ -60,7 +78,9 @@ const config = {
       },
       boxShadow: {
         card: "var(--shadow-card)",
-        glow: "var(--shadow-glow)"
+        glow: "var(--shadow-glow)",
+        e1: "inset 0 1px 0 rgb(255 255 255 / 0.04), 0 12px 32px -16px rgb(0 0 0 / 0.7)",
+        e2: "0 28px 56px -24px rgb(0 0 0 / 0.9)"
       },
       keyframes: {
         "accordion-down": {
@@ -73,12 +93,17 @@ const config = {
         },
         shimmer: {
           "100%": { transform: "translateX(100%)" }
+        },
+        "hero-progress": {
+          from: { transform: "scaleX(0)" },
+          to: { transform: "scaleX(1)" }
         }
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
-        shimmer: "shimmer 1.5s infinite"
+        shimmer: "shimmer 1.5s infinite",
+        "hero-progress": "hero-progress 8s linear forwards"
       }
     }
   },
