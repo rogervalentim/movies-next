@@ -28,7 +28,7 @@ export function buildTmdbUrl(
   return `${TMDB_BASE_URL}/${endpoint}?${search.toString()}`;
 }
 
-async function fetchTmdb<T>(
+export async function fetchTmdb<T>(
   endpoint: string,
   params: Record<string, string> | undefined,
   signal: AbortSignal,
