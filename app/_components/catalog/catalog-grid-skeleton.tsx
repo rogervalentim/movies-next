@@ -1,15 +1,15 @@
 import { cn } from "../../_lib/utils";
-import { GRID_COLUMNS_CLASS, TEXT_BLOCK_CLASS } from "../../_components/home/movie-card";
+import { GRID_COLUMNS_CLASS, TEXT_BLOCK_CLASS } from "../home/movie-card";
 
-interface MoviesGridSkeletonProps {
+interface CatalogGridSkeletonProps {
   count?: number;
 }
 
 /** Mesmas colunas, proporção 2:3 e bloco de texto dos cards reais: zero layout shift. */
-export function MoviesGridSkeleton({ count = 18 }: MoviesGridSkeletonProps) {
+export function CatalogGridSkeleton({ count = 18 }: CatalogGridSkeletonProps) {
   return (
     <div aria-busy="true">
-      <span className="sr-only">Carregando filmes</span>
+      <span className="sr-only">Carregando catálogo</span>
       <ul role="list" aria-hidden="true" className={GRID_COLUMNS_CLASS}>
         {Array.from({ length: count }).map((_, index) => (
           <li key={index} className="min-w-0">

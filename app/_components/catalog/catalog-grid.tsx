@@ -1,8 +1,8 @@
 import { cn } from "../../_lib/utils";
-import type { MediaCardData } from "../../_components/home/media-adapter";
-import { GRID_COLUMNS_CLASS, MovieCard } from "../../_components/home/movie-card";
+import type { MediaCardData } from "../home/media-adapter";
+import { GRID_COLUMNS_CLASS, MovieCard } from "../home/movie-card";
 
-interface MoviesGridProps {
+interface CatalogGridProps {
   items: MediaCardData[];
   isRefreshing: boolean;
   label: string;
@@ -11,7 +11,7 @@ interface MoviesGridProps {
 /** Quantos pôsteres entram com prioridade (≈ primeira dobra no desktop). */
 const PRIORITY_COUNT = 6;
 
-export function MoviesGrid({ items, isRefreshing, label }: MoviesGridProps) {
+export function CatalogGrid({ items, isRefreshing, label }: CatalogGridProps) {
   return (
     <ul
       role="list"

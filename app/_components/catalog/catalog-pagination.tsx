@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "../../_lib/utils";
-import { type MovieFilters, moviesHref } from "../_lib/movie-filters";
+import type { CatalogConfig } from "./catalog-config";
+import { type CatalogFilters, catalogHref } from "./catalog-filters";
 
-interface MoviesPaginationProps {
-  filters: MovieFilters;
+interface CatalogPaginationProps {
+  basePath: CatalogConfig["basePath"];
+  filters: CatalogFilters;
   totalPages: number;
 }
 
@@ -29,12 +31,14 @@ const itemClass =
   "grid h-11 min-w-11 place-items-center rounded-full px-3 text-sm font-semibold tabular-nums transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950";
 
 function StepLink({
+  basePath,
   page,
   filters,
   direction,
 }: {
+  basePath: CatalogConfig["basePath"];
   page: number;
-  filters: MovieFilters;
+  filters: CatalogFilters;
   direction: "prev" | "next";
 }) {
   const isPrev = direction === "prev";
@@ -62,7 +66,7 @@ function StepLink({
 
   return (
     <Link
-      href={moviesHref({ ...filters, page })}
+      href={catalogHref(basePath, { ...filters, page })}
       scroll={false}
       aria-label={label}
       rel={isPrev ? "prev" : "next"}
@@ -73,14 +77,14 @@ function StepLink({
   );
 }
 
-export function MoviesPagination({ filters, totalPages }: MoviesPaginationProps) {
+export function CatalogPagination({ basePath, filters, totalPages }: CatalogPaginationProps) {
   if (totalPages <= 1) return null;
   const current = Math.min(filters.page, totalPages);
 
   return (
     <nav aria-label="Paginação do catálogo" className="mt-12 flex flex-col items-center gap-3">
       <div className="flex items-center gap-1.5 sm:gap-2">
-        <StepLink page={current > 1 ? current - 1 : 0} filters={filters} direction="prev" />
+        <StepLink basePath={basePath} page={current > 1 ? current - 1 : 0} filters={filters} direction="prev" />
 
         <ol className="flex items-center gap-1">
           {getPageTokens(current, totalPages).map((token) =>
@@ -102,7 +106,7 @@ export function MoviesPagination({ filters, totalPages }: MoviesPaginationProps)
                   </span>
                 ) : (
                   <Link
-                    href={moviesHref({ ...filters, page: token })}
+                    href={catalogHref(basePath, { ...filters, page: token })}
                     scroll={false}
                     aria-label={`Ir para a página ${token}`}
                     className={cn(itemClass, "text-fg-muted hover:bg-ink-800 hover:text-fg")}
@@ -120,6 +124,7 @@ export function MoviesPagination({ filters, totalPages }: MoviesPaginationProps)
         </ol>
 
         <StepLink
+          basePath={basePath}
           page={current < totalPages ? current + 1 : 0}
           filters={filters}
           direction="next"

@@ -1,23 +1,13 @@
-import { Header } from "../_components/header";
-import { Hero } from "../_components/hero";
-import { Footer } from "../_components/footer";
-import { SeriesTrending } from "../_components/series-trending";
-import { SeriesTopRated } from "./_components/series-top-rated";
-import { SeriesPopular } from "./_components/series-popular";
-import { SeriesNowPlaying } from "./_components/series-now-playing";
+import type { Metadata } from "next";
+import { SERIES_CATALOG } from "../_components/catalog/catalog-config";
+import { CatalogPage } from "../_components/catalog/catalog-page";
+
+export const metadata: Metadata = {
+  title: "Explorar séries",
+  description:
+    "Explore o catálogo de séries do CineVerse por gênero, ano e nota, com as populares, as melhor avaliadas e as que estão no ar.",
+};
 
 export default function SeriesPage() {
-  return (
-    <>
-      <Header />
-      <main>
-        <div className="page-container pt-4 sm:pt-6 lg:pt-8"><Hero contentType="tv" /></div>
-        <div className="page-container section-spacing"><SeriesTrending /></div>
-        <div className="page-container section-spacing pt-2"><SeriesTopRated /></div>
-        <div className="page-container section-spacing pt-2"><SeriesPopular /></div>
-        <div className="page-container section-spacing pt-2"><SeriesNowPlaying /></div>
-      </main>
-      <Footer />
-    </>
-  );
+  return <CatalogPage config={SERIES_CATALOG} />;
 }

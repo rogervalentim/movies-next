@@ -1,8 +1,10 @@
 import { RotateCcw } from "lucide-react";
-import { type MovieFilters, SORT_LABELS } from "../_lib/movie-filters";
+import type { CatalogConfig } from "./catalog-config";
+import type { CatalogFilters } from "./catalog-filters";
 
-interface MoviesHeaderProps {
-  filters: MovieFilters;
+interface CatalogHeaderProps {
+  config: CatalogConfig;
+  filters: CatalogFilters;
   genreName: string | null;
   totalResults: number | null;
   /** No mobile, "Limpar filtros" mora aqui para não apertar a barra sticky. */
@@ -12,12 +14,13 @@ interface MoviesHeaderProps {
 const numberFormat = new Intl.NumberFormat("pt-BR");
 
 /** Cabeçalho editorial compacto: título, subtítulo e o recorte que está sendo exibido. */
-export function MoviesHeader({
+export function CatalogHeader({
+  config,
   filters,
   genreName,
   totalResults,
   onClear,
-}: MoviesHeaderProps) {
+}: CatalogHeaderProps) {
   const facets = [
     genreName,
     filters.year !== null ? String(filters.year) : null,
@@ -27,10 +30,10 @@ export function MoviesHeader({
   return (
     <header className="page-container pb-6 pt-24 sm:pb-8 sm:pt-28 lg:pt-32">
       <h1 className="font-display text-[2rem] font-bold leading-[1.05] tracking-[-0.03em] text-fg sm:text-[2.75rem] lg:text-[3.25rem]">
-        Explorar filmes
+        {config.title}
       </h1>
       <p className="mt-2 max-w-[56ch] text-[0.9375rem] text-fg-muted sm:text-base">
-        Filtre por gênero, ano e nota para encontrar o próximo filme da sua noite.
+        {config.subtitle}
       </p>
 
       <div
@@ -39,7 +42,7 @@ export function MoviesHeader({
       >
         <span className="inline-flex items-center gap-2 text-fg">
           <span aria-hidden="true" className="size-1.5 rounded-full bg-brand" />
-          {SORT_LABELS[filters.sort]}
+          {config.sortLabels[filters.sort]}
         </span>
         {facets.map((facet) => (
           <span
@@ -52,8 +55,8 @@ export function MoviesHeader({
         {totalResults !== null && (
           <span className="tabular-nums text-fg-subtle">
             {totalResults === 1
-              ? "1 filme"
-              : `${numberFormat.format(totalResults)} filmes`}
+              ? `1 ${config.noun.singular}`
+              : `${numberFormat.format(totalResults)} ${config.noun.plural}`}
             {filters.page > 1 && ` · página ${filters.page}`}
           </span>
         )}
