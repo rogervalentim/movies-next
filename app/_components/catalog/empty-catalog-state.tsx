@@ -1,18 +1,19 @@
 import { Clapperboard, RotateCcw } from "lucide-react";
 
-interface EmptyMoviesStateProps {
+interface EmptyCatalogStateProps {
+  title: string;
   description: string;
   onReset: () => void;
 }
 
-export function EmptyMoviesState({ description, onReset }: EmptyMoviesStateProps) {
+export function EmptyCatalogState({ title, description, onReset }: EmptyCatalogStateProps) {
   return (
     <div className="flex min-h-[22rem] flex-col items-center justify-center rounded-2xl border border-dashed border-line bg-ink-900/50 px-6 py-12 text-center">
       <span className="grid size-14 place-items-center rounded-full bg-ink-800 ring-1 ring-line">
         <Clapperboard className="size-6 text-fg-muted" aria-hidden="true" />
       </span>
       <h2 className="mt-5 font-display text-xl font-semibold tracking-[-0.015em] text-fg sm:text-2xl">
-        Nenhum filme encontrado
+        {title}
       </h2>
       <p className="mt-2 max-w-[46ch] text-sm text-fg-muted sm:text-[0.9375rem]">
         {description}

@@ -5,30 +5,31 @@ import {
   type MediaCardData,
   type TmdbListResponse,
   toMediaCardData,
-} from "../../_components/home/media-adapter";
-import { fetchTmdb } from "../../_components/home/use-tmdb";
-import { MAX_PAGE, type MovieFilters, toTmdbRequest } from "./movie-filters";
+} from "../home/media-adapter";
+import { fetchTmdb } from "../home/use-tmdb";
+import type { CatalogConfig } from "./catalog-config";
+import { type CatalogFilters, MAX_PAGE, toTmdbRequest } from "./catalog-filters";
 
-export interface MoviesCatalogPage {
+export interface CatalogPage {
   items: MediaCardData[];
   page: number;
   totalPages: number;
   totalResults: number;
 }
 
-export function useMoviesCatalog(filters: MovieFilters) {
-  const request = toTmdbRequest(filters);
+export function useCatalog(filters: CatalogFilters, config: CatalogConfig) {
+  const request = toTmdbRequest(filters, config);
 
   return useQuery({
-    queryKey: ["tmdb", request.endpoint, request.params, "movie-catalog"],
-    queryFn: async ({ signal }): Promise<MoviesCatalogPage> => {
+    queryKey: ["tmdb", request.endpoint, request.params, "catalog"],
+    queryFn: async ({ signal }): Promise<CatalogPage> => {
       const data = await fetchTmdb<TmdbListResponse>(
         request.endpoint,
         request.params,
         signal,
       );
       return {
-        items: (data.results ?? []).map((item) => toMediaCardData(item, "movie")),
+        items: (data.results ?? []).map((item) => toMediaCardData(item, config.mediaType)),
         page: data.page ?? filters.page,
         totalPages: Math.min(data.total_pages ?? 1, MAX_PAGE),
         totalResults: data.total_results ?? 0,

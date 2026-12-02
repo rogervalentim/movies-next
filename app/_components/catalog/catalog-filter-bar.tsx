@@ -3,26 +3,27 @@
 import { ChevronDown, RotateCcw } from "lucide-react";
 import type { ChangeEvent } from "react";
 import { cn } from "../../_lib/utils";
-import { GenrePills } from "../../_components/home/genre-pills";
-import type { TmdbGenre } from "../../_components/home/media-adapter";
+import { GenrePills } from "../home/genre-pills";
+import type { TmdbGenre } from "../home/media-adapter";
+import { CATALOG_SORTS, type CatalogConfig, type CatalogSort } from "./catalog-config";
 import {
+  type CatalogFilters,
   FIRST_YEAR,
-  MOVIE_SORTS,
   type MinRating,
-  type MovieFilters,
-  type MovieSort,
   RATING_OPTIONS,
-  SORT_LABELS,
   currentYear,
-} from "../_lib/movie-filters";
+} from "./catalog-filters";
 
-interface MoviesFilterBarProps {
-  filters: MovieFilters;
+interface CatalogFilterBarProps {
+  sortLabels: CatalogConfig["sortLabels"];
+  /** Prefixo dos ids dos selects (únicos por página). */
+  idPrefix: string;
+  filters: CatalogFilters;
   genres: TmdbGenre[];
   isGenresLoading: boolean;
   showClear: boolean;
   onGenreChange: (genreId: number | null) => void;
-  onSortChange: (sort: MovieSort) => void;
+  onSortChange: (sort: CatalogSort) => void;
   onYearChange: (year: number | null) => void;
   onRatingChange: (rating: MinRating | null) => void;
   onClear: () => void;
@@ -57,7 +58,9 @@ function isMinRating(value: number | null): value is MinRating {
 }
 
 /** Barra sticky logo abaixo da Navbar: gêneros (linha 1) e ordenação/ano/nota (linha 2). */
-export function MoviesFilterBar({
+export function CatalogFilterBar({
+  sortLabels,
+  idPrefix,
   filters,
   genres,
   isGenresLoading,
@@ -67,7 +70,7 @@ export function MoviesFilterBar({
   onYearChange,
   onRatingChange,
   onClear,
-}: MoviesFilterBarProps) {
+}: CatalogFilterBarProps) {
   return (
     <div className="sticky top-16 z-40 border-y border-line bg-ink-950/75 py-3 backdrop-blur-md backdrop-saturate-150 sm:top-[72px]">
       <GenrePills
@@ -84,22 +87,22 @@ export function MoviesFilterBar({
         <div className="scrollbar-none -mx-1 flex flex-wrap items-center gap-2 px-1 py-1 sm:flex-nowrap sm:overflow-x-auto">
           {/* Mobile: ordenação como select, para caber ano, nota e limpar ao lado. */}
           <div className="relative min-w-[9.5rem] flex-1 sm:hidden">
-            <label htmlFor="movies-sort" className="sr-only">
+            <label htmlFor={`${idPrefix}-sort`} className="sr-only">
               Ordenar por
             </label>
             <select
-              id="movies-sort"
+              id={`${idPrefix}-sort`}
               value={filters.sort}
               onChange={(event) => {
                 const value = event.target.value;
-                const sort = MOVIE_SORTS.find((option) => option === value);
+                const sort = CATALOG_SORTS.find((option) => option === value);
                 if (sort) onSortChange(sort);
               }}
               className={cn(selectClass, "w-full border-line text-fg")}
             >
-              {MOVIE_SORTS.map((sort) => (
+              {CATALOG_SORTS.map((sort) => (
                 <option key={sort} value={sort}>
-                  {SORT_LABELS[sort]}
+                  {sortLabels[sort]}
                 </option>
               ))}
             </select>
@@ -111,7 +114,7 @@ export function MoviesFilterBar({
             aria-label="Ordenar por"
             className="hidden shrink-0 rounded-full border border-line bg-ink-900 p-1 sm:flex"
           >
-            {MOVIE_SORTS.map((sort) => {
+            {CATALOG_SORTS.map((sort) => {
               const isActive = filters.sort === sort;
               return (
                 <button
@@ -126,7 +129,7 @@ export function MoviesFilterBar({
                       : "text-fg-muted hover:text-fg",
                   )}
                 >
-                  {SORT_LABELS[sort]}
+                  {sortLabels[sort]}
                 </button>
               );
             })}
@@ -135,11 +138,11 @@ export function MoviesFilterBar({
           <span aria-hidden="true" className="mx-1 hidden h-6 w-px shrink-0 bg-line sm:block" />
 
           <div className="relative shrink-0">
-            <label htmlFor="movies-year" className="sr-only">
+            <label htmlFor={`${idPrefix}-year`} className="sr-only">
               Ano de lançamento
             </label>
             <select
-              id="movies-year"
+              id={`${idPrefix}-year`}
               value={filters.year ?? ""}
               onChange={(event) => onYearChange(parseSelect(event))}
               className={cn(selectClass, activeClass(filters.year !== null))}
@@ -155,11 +158,11 @@ export function MoviesFilterBar({
           </div>
 
           <div className="relative shrink-0">
-            <label htmlFor="movies-rating" className="sr-only">
+            <label htmlFor={`${idPrefix}-rating`} className="sr-only">
               Nota mínima
             </label>
             <select
-              id="movies-rating"
+              id={`${idPrefix}-rating`}
               value={filters.minRating ?? ""}
               onChange={(event) => {
                 const value = parseSelect(event);

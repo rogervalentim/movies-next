@@ -2,43 +2,54 @@
 
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useGenres } from "../../_components/home/use-tmdb";
+import { useGenres } from "../home/use-tmdb";
+import type { CatalogConfig } from "./catalog-config";
 import {
+  type CatalogFilters,
   DEFAULT_FILTERS,
-  type MovieFilters,
-  SORT_LABELS,
+  catalogHref,
   hasActiveFilters,
-  moviesHref,
-  parseMovieFilters,
-} from "../_lib/movie-filters";
-import { useMoviesCatalog } from "../_lib/use-movies-catalog";
-import { EmptyMoviesState } from "./empty-movies-state";
-import { MoviesFilterBar } from "./movies-filter-bar";
-import { MoviesGrid } from "./movies-grid";
-import { MoviesGridSkeleton } from "./movies-grid-skeleton";
-import { MoviesHeader } from "./movies-header";
-import { MoviesPagination } from "./movies-pagination";
+  parseCatalogFilters,
+} from "./catalog-filters";
+import { CatalogFilterBar } from "./catalog-filter-bar";
+import { CatalogGrid } from "./catalog-grid";
+import { CatalogGridSkeleton } from "./catalog-grid-skeleton";
+import { CatalogHeader } from "./catalog-header";
+import { CatalogPagination } from "./catalog-pagination";
+import { EmptyCatalogState } from "./empty-catalog-state";
+import { useCatalog } from "./use-catalog";
 
-function describeEmpty(filters: MovieFilters, genreName: string | null) {
+function describeEmpty(
+  filters: CatalogFilters,
+  genreName: string | null,
+  config: CatalogConfig,
+) {
+  const { plural } = config.noun;
   const parts = [
     genreName ? `de ${genreName.toLowerCase()}` : null,
-    filters.year !== null ? `lançados em ${filters.year}` : null,
+    filters.year !== null
+      ? `${config.feminine ? "lançadas" : "lançados"} em ${filters.year}`
+      : null,
     filters.minRating !== null ? `com nota ${filters.minRating} ou mais` : null,
   ].filter(Boolean);
   if (parts.length === 0) {
-    return "O catálogo não retornou filmes para esta página. Volte ao início da lista.";
+    return `O catálogo não retornou ${plural} para esta página. Volte ao início da lista.`;
   }
-  return `Não encontramos filmes ${parts.join(", ")}. Tente remover um dos filtros.`;
+  return `Não encontramos ${plural} ${parts.join(", ")}. Tente remover um dos filtros.`;
+}
+
+interface CatalogExplorerProps {
+  config: CatalogConfig;
 }
 
 /** Orquestra URL ↔ filtros ↔ dados. Todo o estado vive em searchParams. */
-export function MoviesExplorer() {
+export function CatalogExplorer({ config }: CatalogExplorerProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const filters = useMemo(() => parseMovieFilters(searchParams), [searchParams]);
+  const filters = useMemo(() => parseCatalogFilters(searchParams), [searchParams]);
 
-  const genresQuery = useGenres("movie");
-  const catalog = useMoviesCatalog(filters);
+  const genresQuery = useGenres(config.mediaType);
+  const catalog = useCatalog(filters, config);
   const resultsRef = useRef<HTMLElement>(null);
 
   const genres = genresQuery.data ?? [];
@@ -48,14 +59,14 @@ export function MoviesExplorer() {
       : null;
 
   const navigate = useCallback(
-    (next: MovieFilters, mode: "push" | "replace" = "push") => {
-      router[mode](moviesHref(next), { scroll: false });
+    (next: CatalogFilters, mode: "push" | "replace" = "push") => {
+      router[mode](catalogHref(config.basePath, next), { scroll: false });
     },
-    [router],
+    [config.basePath, router],
   );
 
   /** Qualquer mudança de filtro volta para a página 1. */
-  const updateFilters = (patch: Partial<Omit<MovieFilters, "page">>) =>
+  const updateFilters = (patch: Partial<Omit<CatalogFilters, "page">>) =>
     navigate({ ...filters, ...patch, page: 1 });
 
   const clearFilters = () => navigate(DEFAULT_FILTERS);
@@ -81,18 +92,21 @@ export function MoviesExplorer() {
 
   const data = catalog.data;
   const isRefreshing = catalog.isPlaceholderData && catalog.isFetching;
-  const listLabel = [SORT_LABELS[filters.sort], genreName].filter(Boolean).join(" · ");
+  const listLabel = [config.sortLabels[filters.sort], genreName].filter(Boolean).join(" · ");
 
   return (
     <>
-      <MoviesHeader
+      <CatalogHeader
+        config={config}
         filters={filters}
         genreName={genreName}
         totalResults={catalog.isPlaceholderData ? null : data?.totalResults ?? null}
         onClear={hasActiveFilters(filters) ? clearFilters : undefined}
       />
 
-      <MoviesFilterBar
+      <CatalogFilterBar
+        sortLabels={config.sortLabels}
+        idPrefix={config.mediaType}
         filters={filters}
         genres={genres}
         isGenresLoading={genresQuery.isPending}
@@ -110,10 +124,12 @@ export function MoviesExplorer() {
         className="page-container scroll-mt-[194px] pb-20 pt-8 sm:scroll-mt-[212px] sm:pt-10"
       >
         {catalog.isPending ? (
-          <MoviesGridSkeleton />
+          <CatalogGridSkeleton />
         ) : catalog.isError && !data ? (
           <div className="flex min-h-[22rem] flex-col items-start justify-center rounded-2xl border border-line bg-ink-900 p-6 sm:p-8">
-            <p className="font-semibold text-fg">Não foi possível carregar os filmes.</p>
+            <p className="font-semibold text-fg">
+              Não foi possível carregar {config.feminine ? "as" : "os"} {config.noun.plural}.
+            </p>
             <p className="mt-1 text-sm text-fg-muted">
               Verifique sua conexão e tente de novo.
             </p>
@@ -126,14 +142,15 @@ export function MoviesExplorer() {
             </button>
           </div>
         ) : !data || data.items.length === 0 ? (
-          <EmptyMoviesState
-            description={describeEmpty(filters, genreName)}
+          <EmptyCatalogState
+            title={`${config.feminine ? "Nenhuma" : "Nenhum"} ${config.noun.singular} ${config.feminine ? "encontrada" : "encontrado"}`}
+            description={describeEmpty(filters, genreName, config)}
             onReset={clearFilters}
           />
         ) : (
           <>
-            <MoviesGrid items={data.items} isRefreshing={isRefreshing} label={listLabel} />
-            <MoviesPagination filters={filters} totalPages={data.totalPages} />
+            <CatalogGrid items={data.items} isRefreshing={isRefreshing} label={listLabel} />
+            <CatalogPagination basePath={config.basePath} filters={filters} totalPages={data.totalPages} />
           </>
         )}
       </section>
