@@ -12,13 +12,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Info, Play, RotateCcw, Star } from "lucide-react";
 import { cn } from "../../_lib/utils";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "../ui/dialog";
+import { TrailerModal } from "../details/trailer-modal";
 import { type MediaType, formatRating, tmdbImage } from "./media-adapter";
 import { MovieSkeleton } from "./movie-skeleton";
 import { useGenres, useMediaList, useTrailer } from "./use-tmdb";
@@ -205,29 +199,17 @@ export function HeroBanner({ contentType, maxItems = 5 }: HeroBannerProps) {
 
           <div className="mt-7 flex flex-col gap-3 min-[460px]:flex-row">
             {trailer && (
-              <Dialog>
-                <DialogTrigger asChild>
+              <TrailerModal
+                title={active.title}
+                video={trailer}
+                trigger={
                   <button type="button" className={primaryCta}>
                     <Play className="size-4 fill-current" aria-hidden="true" />
                     Assistir trailer
                     <span className="sr-only"> de {active.title}</span>
                   </button>
-                </DialogTrigger>
-                <DialogContent className="w-[calc(100%_-_2rem)] max-w-5xl border-line bg-ink-900 p-2 sm:p-3">
-                  <DialogHeader className="sr-only">
-                    <DialogTitle>Trailer de {active.title}</DialogTitle>
-                  </DialogHeader>
-                  <div className="aspect-video overflow-hidden rounded-xl bg-black">
-                    <iframe
-                      title={`Trailer de ${active.title}`}
-                      src={`https://www.youtube.com/embed/${trailer.key}?autoplay=1`}
-                      className="h-full w-full border-0"
-                      allow="autoplay; encrypted-media; picture-in-picture"
-                      allowFullScreen
-                    />
-                  </div>
-                </DialogContent>
-              </Dialog>
+                }
+              />
             )}
             <Link href={active.href} className={trailer ? secondaryCta : primaryCta}>
               <Info className="size-4" aria-hidden="true" />

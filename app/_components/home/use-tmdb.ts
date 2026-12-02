@@ -1,7 +1,7 @@
 "use client";
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { apiKey } from "../../utils/api-key";
+import { buildTmdbUrl } from "./tmdb-url";
 import {
   type MediaCardData,
   type MediaType,
@@ -12,21 +12,9 @@ import {
   toMediaCardData,
 } from "./media-adapter";
 
-const TMDB_BASE_URL = "https://api.themoviedb.org/3";
 const STALE_TIME = 5 * 60 * 1000;
 
-/** Monta a URL no mesmo formato usado no restante do projeto. */
-export function buildTmdbUrl(
-  endpoint: string,
-  params: Record<string, string> = {},
-) {
-  const search = new URLSearchParams({
-    api_key: apiKey ?? "",
-    language: "pt-BR",
-    ...params,
-  });
-  return `${TMDB_BASE_URL}/${endpoint}?${search.toString()}`;
-}
+export { buildTmdbUrl };
 
 export async function fetchTmdb<T>(
   endpoint: string,
