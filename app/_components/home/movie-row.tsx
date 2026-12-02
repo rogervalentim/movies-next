@@ -26,6 +26,10 @@ interface MovieRailProps {
   emptyMessage?: string;
   /** Conteúdo entre o cabeçalho e o trilho (ex.: GenrePills). */
   toolbar?: ReactNode;
+  /** Exibe "Filme"/"Série" em cada card (trilhos com tipos misturados). */
+  showMediaType?: boolean;
+  /** id da seção, para âncoras. */
+  sectionId?: string;
 }
 
 const controlClass =
@@ -45,13 +49,15 @@ export function MovieRail({
   variant = "poster",
   emptyMessage = "Nada por aqui no momento.",
   toolbar,
+  showMediaType = false,
+  sectionId,
 }: MovieRailProps) {
   const headingId = useId();
   const rail = useRail(items);
   const hasItems = !!items && items.length > 0;
 
   return (
-    <section aria-labelledby={headingId} className="relative">
+    <section id={sectionId} aria-labelledby={headingId} className="relative scroll-mt-24">
       <div className="page-container mb-4 flex items-end justify-between gap-4">
         <div className="min-w-0">
           <h2
@@ -147,6 +153,7 @@ export function MovieRail({
                 key={`${item.mediaType}-${item.id}`}
                 item={item}
                 rank={variant === "ranked" ? index + 1 : undefined}
+                showMediaType={showMediaType}
               />
             ))
           )}

@@ -32,6 +32,8 @@ interface MovieCardProps {
   layout?: MovieCardLayout;
   /** Prioriza o carregamento dos pôsteres acima da dobra. */
   priority?: boolean;
+  /** Mostra "Filme"/"Série" na linha de metadados do trilho (listas mistas, ex.: /person). */
+  showMediaType?: boolean;
 }
 
 export function MovieCard({
@@ -39,6 +41,7 @@ export function MovieCard({
   rank,
   layout = "rail",
   priority = false,
+  showMediaType = false,
 }: MovieCardProps) {
   const { title, year, rating, posterPath, href, mediaLabel, overview } = item;
   const isGrid = layout === "grid";
@@ -47,6 +50,7 @@ export function MovieCard({
     title,
     year ? `(${year})` : null,
     rating ? `nota ${formatRating(rating)}` : null,
+    showMediaType ? `· ${mediaLabel}` : null,
   ]
     .filter(Boolean)
     .join(" ");
@@ -133,7 +137,9 @@ export function MovieCard({
               </span>
             )}
             {year ? <span>{year}</span> : isGrid && <span>Sem data</span>}
-            {isGrid && <span className="text-fg-subtle">{mediaLabel}</span>}
+            {(isGrid || showMediaType) && (
+              <span className="text-fg-subtle">{mediaLabel}</span>
+            )}
           </p>
         </div>
       </Link>
