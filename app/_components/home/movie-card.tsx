@@ -19,20 +19,26 @@ const RAIL_SIZES =
   "(max-width: 429px) 40vw, (max-width: 639px) 36vw, (max-width: 767px) 26vw, (max-width: 1023px) 21vw, (max-width: 1535px) 17vw, 230px";
 
 /** Uma coluna da grade, já descontando gutters; o container trava em 1440px. */
-const GRID_SIZES =
+export const GRID_SIZES =
   "(max-width: 639px) 46vw, (max-width: 767px) 31vw, (max-width: 1023px) 23vw, (max-width: 1279px) 18vw, 220px";
 
 export type MovieCardLayout = "rail" | "grid";
 
 interface MovieCardProps {
   item: MediaCardData;
-  /** Posição no ranking; quando presente, o card ganha o numeral do Top 10. */
+  /**
+   * Posição no ranking. No trilho vira o numeral do Top 10; na grade, um selo
+   * discreto "#1" no canto do pôster.
+   */
   rank?: number;
   /** `rail` (padrão): largura fixa para trilhos. `grid`: ocupa a célula da grade. */
   layout?: MovieCardLayout;
   /** Prioriza o carregamento dos pôsteres acima da dobra. */
   priority?: boolean;
-  /** Mostra "Filme"/"Série" na linha de metadados do trilho (listas mistas, ex.: /person). */
+  /**
+   * Listas mistas. No trilho, "Filme"/"Série" entra na linha de metadados (ex.: /person);
+   * na grade, vira um selo no canto do pôster (ex.: aba "Todos" da busca).
+   */
   showMediaType?: boolean;
 }
 
@@ -57,7 +63,7 @@ export function MovieCard({
 
   return (
     <li className={cn("flex items-end", isGrid ? "min-w-0" : "shrink-0 snap-start")}>
-      {rank !== undefined && (
+      {rank !== undefined && !isGrid && (
         <span
           aria-hidden="true"
           className="numeral-outline relative z-0 mb-[3.75rem] -mr-1.5 select-none font-display text-[5.5rem] font-extrabold leading-[0.78] tracking-[-0.06em] sm:-mr-2.5 sm:text-[8rem] lg:text-[9rem]"
@@ -100,6 +106,24 @@ export function MovieCard({
             </span>
           )}
 
+          {isGrid && (rank !== undefined || showMediaType) && (
+            <span
+              aria-hidden="true"
+              className={cn(
+                "absolute right-2 top-2 inline-flex h-6 items-center rounded-full px-2 text-xs font-semibold ring-1 backdrop-blur-md",
+                rank !== undefined
+                  ? cn(
+                      "bg-ink-950/75 tabular-nums",
+                      // Pódio (#1–#3) em âmbar, a cor de ranking/nota do design system.
+                      rank <= 3 ? "text-marquee ring-marquee/40" : "text-fg ring-white/15",
+                    )
+                  : "bg-ink-950/60 text-fg-muted ring-white/10",
+              )}
+            >
+              {rank !== undefined ? `#${rank}` : mediaLabel}
+            </span>
+          )}
+
           {/* Revelação no hover/foco. Na grade, soma a sinopse curta. */}
           {isGrid ? (
             <div className="pointer-events-none absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-ink-950 via-ink-950/85 to-ink-950/10 p-3 opacity-0 transition-opacity duration-200 group-hover/card:opacity-100 group-focus-visible/card:opacity-100">
@@ -137,7 +161,7 @@ export function MovieCard({
               </span>
             )}
             {year ? <span>{year}</span> : isGrid && <span>Sem data</span>}
-            {(isGrid || showMediaType) && (
+            {(isGrid ? !showMediaType : showMediaType) && (
               <span className="text-fg-subtle">{mediaLabel}</span>
             )}
           </p>

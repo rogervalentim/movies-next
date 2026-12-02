@@ -1,19 +1,14 @@
-import { Footer } from "../_components/footer";
-import { Header } from "../_components/header";
-import { SeriesPopularDetails } from "./_components/series-popular-details";
+import type { Metadata } from "next";
+import { CollectionCatalogView } from "../_components/collections/collection-catalog-view";
+import {
+  type CollectionPageProps,
+  buildCollectionMetadata,
+} from "../_components/collections/collection-metadata";
+
+export function generateMetadata({ searchParams }: CollectionPageProps): Metadata {
+  return buildCollectionMetadata("series-popular", searchParams);
+}
 
 export default function SeriesPopularPage() {
-  return (
-    <>
-      <Header />
-      <div className="pt-4 px-5  lg:px-32">
-        <h1 className="text-3xl font-bold mb-4">Séries Populares</h1>
-        <SeriesPopularDetails />
-      </div>
-
-      <div className="pt-4">
-        <Footer />
-      </div>
-    </>
-  );
+  return <CollectionCatalogView slug="series-popular" />;
 }

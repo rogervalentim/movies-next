@@ -1,19 +1,14 @@
-import { Footer } from "../_components/footer";
-import { Header } from "../_components/header";
-import { MoviesPopularDetails } from "./_components/movies-popular-details";
+import type { Metadata } from "next";
+import { CollectionCatalogView } from "../_components/collections/collection-catalog-view";
+import {
+  type CollectionPageProps,
+  buildCollectionMetadata,
+} from "../_components/collections/collection-metadata";
 
-export default function MoviesTopRatedPage() {
-  return (
-    <>
-      <Header />
-      <div className="pt-4 px-5  lg:px-32">
-        <h1 className="text-3xl font-bold mb-4">Filmes populares</h1>
-        <MoviesPopularDetails />
-      </div>
+export function generateMetadata({ searchParams }: CollectionPageProps): Metadata {
+  return buildCollectionMetadata("movies-popular", searchParams);
+}
 
-      <div className="pt-4">
-        <Footer />
-      </div>
-    </>
-  );
+export default function MoviesPopularPage() {
+  return <CollectionCatalogView slug="movies-popular" />;
 }

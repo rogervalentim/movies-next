@@ -59,6 +59,8 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
+  // Em /search a própria página tem a barra em destaque: evita dois campos de busca.
+  const onSearchPage = pathname === "/search";
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > SCROLL_THRESHOLD);
@@ -76,7 +78,9 @@ export function Navbar() {
         ["INPUT", "TEXTAREA", "SELECT"].includes(target?.tagName ?? "");
       if (event.key === "/" && !isTyping && !event.metaKey && !event.ctrlKey) {
         event.preventDefault();
-        searchRef.current?.focus();
+        // Em /search, o atalho leva ao campo em destaque da página.
+        const pageInput = document.getElementById("search-page-input");
+        (pageInput instanceof HTMLInputElement ? pageInput : searchRef.current)?.focus();
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -157,7 +161,10 @@ export function Navbar() {
         <form
           role="search"
           onSubmit={handleSubmit}
-          className="hidden w-full max-w-[280px] md:block xl:max-w-[320px]"
+          className={cn(
+            "hidden w-full max-w-[280px] xl:max-w-[320px]",
+            !onSearchPage && "md:block",
+          )}
         >
           <label htmlFor="navbar-search" className="sr-only">
             Buscar filmes, séries e pessoas
@@ -190,7 +197,10 @@ export function Navbar() {
         <Link
           href="/search"
           aria-label="Buscar filmes, séries e pessoas"
-          className="grid size-11 place-items-center rounded-full text-fg transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand md:hidden"
+          className={cn(
+            "grid size-11 place-items-center rounded-full text-fg transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand md:hidden",
+            onSearchPage && "hidden",
+          )}
         >
           <Search className="size-5" aria-hidden="true" />
         </Link>

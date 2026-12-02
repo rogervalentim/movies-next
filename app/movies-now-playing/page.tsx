@@ -1,19 +1,14 @@
-import { Footer } from "../_components/footer";
-import { Header } from "../_components/header";
-import { MoviesNowPlayingDetails } from "./_components/movies-now-playing-details";
+import type { Metadata } from "next";
+import { CollectionCatalogView } from "../_components/collections/collection-catalog-view";
+import {
+  type CollectionPageProps,
+  buildCollectionMetadata,
+} from "../_components/collections/collection-metadata";
+
+export function generateMetadata({ searchParams }: CollectionPageProps): Metadata {
+  return buildCollectionMetadata("movies-now-playing", searchParams);
+}
 
 export default function MoviesNowPlayingPage() {
-  return (
-    <>
-      <Header />
-      <div className="pt-4 px-5  lg:px-32">
-        <h1 className="text-3xl font-bold mb-4">Filmes agora em exibição</h1>
-        <MoviesNowPlayingDetails />
-      </div>
-
-      <div className="pt-4">
-        <Footer />
-      </div>
-    </>
-  );
+  return <CollectionCatalogView slug="movies-now-playing" />;
 }
