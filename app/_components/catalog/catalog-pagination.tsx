@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "../../_lib/utils";
-import type { CatalogConfig } from "./catalog-config";
-import { type CatalogFilters, catalogHref } from "./catalog-filters";
 
 interface CatalogPaginationProps {
-  basePath: CatalogConfig["basePath"];
-  filters: CatalogFilters;
+  currentPage: number;
   totalPages: number;
+  /** Monta a URL de cada página preservando o restante da query (filtros, busca, aba). */
+  hrefForPage: (page: number) => string;
+  label?: string;
 }
 
 type PageToken = number | "gap-start" | "gap-end";
@@ -31,14 +31,12 @@ const itemClass =
   "grid h-11 min-w-11 place-items-center rounded-full px-3 text-sm font-semibold tabular-nums transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950";
 
 function StepLink({
-  basePath,
   page,
-  filters,
+  hrefForPage,
   direction,
 }: {
-  basePath: CatalogConfig["basePath"];
   page: number;
-  filters: CatalogFilters;
+  hrefForPage: (page: number) => string;
   direction: "prev" | "next";
 }) {
   const isPrev = direction === "prev";
@@ -66,7 +64,7 @@ function StepLink({
 
   return (
     <Link
-      href={catalogHref(basePath, { ...filters, page })}
+      href={hrefForPage(page)}
       scroll={false}
       aria-label={label}
       rel={isPrev ? "prev" : "next"}
@@ -77,14 +75,19 @@ function StepLink({
   );
 }
 
-export function CatalogPagination({ basePath, filters, totalPages }: CatalogPaginationProps) {
+export function CatalogPagination({
+  currentPage,
+  totalPages,
+  hrefForPage,
+  label = "Paginação do catálogo",
+}: CatalogPaginationProps) {
   if (totalPages <= 1) return null;
-  const current = Math.min(filters.page, totalPages);
+  const current = Math.min(currentPage, totalPages);
 
   return (
-    <nav aria-label="Paginação do catálogo" className="mt-12 flex flex-col items-center gap-3">
+    <nav aria-label={label} className="mt-12 flex flex-col items-center gap-3">
       <div className="flex items-center gap-1.5 sm:gap-2">
-        <StepLink basePath={basePath} page={current > 1 ? current - 1 : 0} filters={filters} direction="prev" />
+        <StepLink page={current > 1 ? current - 1 : 0} hrefForPage={hrefForPage} direction="prev" />
 
         <ol className="flex items-center gap-1">
           {getPageTokens(current, totalPages).map((token) =>
@@ -106,7 +109,7 @@ export function CatalogPagination({ basePath, filters, totalPages }: CatalogPagi
                   </span>
                 ) : (
                   <Link
-                    href={catalogHref(basePath, { ...filters, page: token })}
+                    href={hrefForPage(token)}
                     scroll={false}
                     aria-label={`Ir para a página ${token}`}
                     className={cn(itemClass, "text-fg-muted hover:bg-ink-800 hover:text-fg")}
@@ -124,9 +127,8 @@ export function CatalogPagination({ basePath, filters, totalPages }: CatalogPagi
         </ol>
 
         <StepLink
-          basePath={basePath}
           page={current < totalPages ? current + 1 : 0}
-          filters={filters}
+          hrefForPage={hrefForPage}
           direction="next"
         />
       </div>

@@ -11,6 +11,7 @@ import {
   hasActiveFilters,
   parseCatalogFilters,
 } from "./catalog-filters";
+import { CatalogErrorState } from "./catalog-error-state";
 import { CatalogFilterBar } from "./catalog-filter-bar";
 import { CatalogGrid } from "./catalog-grid";
 import { CatalogGridSkeleton } from "./catalog-grid-skeleton";
@@ -18,6 +19,7 @@ import { CatalogHeader } from "./catalog-header";
 import { CatalogPagination } from "./catalog-pagination";
 import { EmptyCatalogState } from "./empty-catalog-state";
 import { useCatalog } from "./use-catalog";
+import { usePageScroll } from "./use-page-scroll";
 
 function describeEmpty(
   filters: CatalogFilters,
@@ -71,16 +73,7 @@ export function CatalogExplorer({ config }: CatalogExplorerProps) {
 
   const clearFilters = () => navigate(DEFAULT_FILTERS);
 
-  // Ao trocar de página, leva o topo da grade para logo abaixo da barra sticky.
-  const previousPage = useRef(filters.page);
-  useEffect(() => {
-    if (previousPage.current === filters.page) return;
-    previousPage.current = filters.page;
-    const grid = resultsRef.current;
-    if (!grid || grid.getBoundingClientRect().top >= 0) return;
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    grid.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
-  }, [filters.page]);
+  usePageScroll(filters.page, resultsRef);
 
   // Página fora do intervalo (URL editada à mão): corrige para a última existente.
   const totalPages = catalog.data?.totalPages;
@@ -126,21 +119,10 @@ export function CatalogExplorer({ config }: CatalogExplorerProps) {
         {catalog.isPending ? (
           <CatalogGridSkeleton />
         ) : catalog.isError && !data ? (
-          <div className="flex min-h-[22rem] flex-col items-start justify-center rounded-2xl border border-line bg-ink-900 p-6 sm:p-8">
-            <p className="font-semibold text-fg">
-              Não foi possível carregar {config.feminine ? "as" : "os"} {config.noun.plural}.
-            </p>
-            <p className="mt-1 text-sm text-fg-muted">
-              Verifique sua conexão e tente de novo.
-            </p>
-            <button
-              type="button"
-              onClick={() => void catalog.refetch()}
-              className="mt-4 inline-flex min-h-11 items-center rounded-full border border-line bg-ink-800 px-5 text-sm font-semibold text-fg transition hover:bg-ink-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-            >
-              Tentar novamente
-            </button>
-          </div>
+          <CatalogErrorState
+            title={`Não foi possível carregar ${config.feminine ? "as" : "os"} ${config.noun.plural}.`}
+            onRetry={() => void catalog.refetch()}
+          />
         ) : !data || data.items.length === 0 ? (
           <EmptyCatalogState
             title={`${config.feminine ? "Nenhuma" : "Nenhum"} ${config.noun.singular} ${config.feminine ? "encontrada" : "encontrado"}`}
@@ -150,7 +132,11 @@ export function CatalogExplorer({ config }: CatalogExplorerProps) {
         ) : (
           <>
             <CatalogGrid items={data.items} isRefreshing={isRefreshing} label={listLabel} />
-            <CatalogPagination basePath={config.basePath} filters={filters} totalPages={data.totalPages} />
+            <CatalogPagination
+              currentPage={filters.page}
+              totalPages={data.totalPages}
+              hrefForPage={(page) => catalogHref(config.basePath, { ...filters, page })}
+            />
           </>
         )}
       </section>

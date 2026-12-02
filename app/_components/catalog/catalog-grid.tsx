@@ -6,12 +6,22 @@ interface CatalogGridProps {
   items: MediaCardData[];
   isRefreshing: boolean;
   label: string;
+  /** Numera os cards (#1, #2…) a partir desta posição. `null` = sem ranking. */
+  rankFrom?: number | null;
+  /** Selo "Filme"/"Série" no pôster, para listas mistas. */
+  showMediaType?: boolean;
 }
 
 /** Quantos pôsteres entram com prioridade (≈ primeira dobra no desktop). */
 const PRIORITY_COUNT = 6;
 
-export function CatalogGrid({ items, isRefreshing, label }: CatalogGridProps) {
+export function CatalogGrid({
+  items,
+  isRefreshing,
+  label,
+  rankFrom = null,
+  showMediaType = false,
+}: CatalogGridProps) {
   return (
     <ul
       role="list"
@@ -25,9 +35,11 @@ export function CatalogGrid({ items, isRefreshing, label }: CatalogGridProps) {
     >
       {items.map((item, index) => (
         <MovieCard
-          key={item.id}
+          key={`${item.mediaType}-${item.id}`}
           item={item}
           layout="grid"
+          rank={rankFrom === null ? undefined : rankFrom + index}
+          showMediaType={showMediaType}
           priority={index < PRIORITY_COUNT}
         />
       ))}
